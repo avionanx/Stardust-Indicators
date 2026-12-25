@@ -70,7 +70,7 @@ layout(std140) uniform projectionInfo {
   /** PS1 projection plane distance (H) when in PS1 perspective mode */
   float zfar;
   float zdiffInv;
-  /** 0: ortho, 1: PS1 perspective, 2: modern perspective */
+  /** 0: ortho, 2: modern perspective */
   float projectionMode;
 };
 
@@ -100,6 +100,7 @@ void main() {
     if(vs_out.vertColour.b > 2.0) {
       vs_out.vertColour.b = mod(vs_out.vertColour.b, 2.0);
     }
+    vs_out.vertColour.a = 1.0;
   } else if(lit) {
     float range = 1.0;
 
@@ -109,6 +110,7 @@ void main() {
     }
 
     vs_out.vertColour.rgb = clamp(clamp(l.lightColour * clamp(l.lightDirection * vec4(inNorm, 1.0), 0.0, 8.0).rgb + l.backgroundColour.rgb, 0.0, 8.0) * inColour.rgb, 0.0, range);
+    vs_out.vertColour.a = 1.0;
   } else if(coloured) {
     vs_out.vertColour = inColour;
   } else {
@@ -158,21 +160,18 @@ void main() {
   gl_Position = camera * t.model * pos;
   vs_out.viewspaceZ = gl_Position.z;
 
-  if(projectionMode == 1) { // Low quality submap projection
-    // Projection plane division
-    float z = clamp(gl_Position.z, 0, 65536);
-    if(z != 0) {
-      gl_Position.xy *= zfar / z;
-    }
-  }
-
   if(projectionMode == 2) { // High quality projection
     vs_out.depthOffset = t.screenOffset.z * zdiffInv; // Depth is computed in the fragment shader
   } else if(t.screenOffset.z != 0) {
     gl_Position.z += t.screenOffset.z;
   }
 
-  gl_Position.xy += t.screenOffset.xy;
+  if(projectionMode == 2) {
+    gl_Position.xy += t.screenOffset.xy * (gl_Position.z / zfar);
+  } else {
+    gl_Position.xy += t.screenOffset.xy;
+  }
+
   gl_Position = projection * gl_Position;
   vs_out.vertUv = inUv;
 

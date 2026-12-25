@@ -12,6 +12,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 
 import static legend.core.GameEngine.*;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static lod.stardustindicators.Main.MOD_ID;
 
 public class AnimatedSprite {
@@ -52,7 +54,7 @@ public class AnimatedSprite {
         final Texture currentTexture = this.textures.get((int)Math.floor(progress * (this.textures.size() - 1)));
 
         RENDERER.queueOrthoModel(this.quad, screenSpaceTransforms, QueuedModelStandard.class)
-                .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX(), GPU.getOffsetY() + GTE.getScreenOffsetY())
+                .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX(), centreScreenY_1f8003de + GTE.getScreenOffsetY())
                 .useTextureAlpha()
                 .texture(currentTexture);
     }
